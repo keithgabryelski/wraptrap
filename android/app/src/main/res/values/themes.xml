@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.WrapTrap" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:navigationBarColor">@color/background</item>
+    </style>
+    <color name="background">#0B0F14</color>
+</resources>
