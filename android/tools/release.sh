@@ -3,7 +3,9 @@
 # Usage: tools/release.sh        (run from anywhere; bump `appVersion` first)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home}"
+# The build needs JDK 21 (the default JDK 25 fails), so prefer it over whatever JAVA_HOME is set.
+JDK21=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+[ -d "$JDK21" ] && export JAVA_HOME="$JDK21"
 
 version=$(sed -n 's/^val appVersion = "\(.*\)"/\1/p' app/build.gradle.kts)
 tag="v$version"
