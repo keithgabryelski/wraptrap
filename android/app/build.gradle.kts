@@ -47,6 +47,8 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfigs.findByName("release")?.let { signingConfig = it }
+            // Ship native debug symbols in the bundle so Play can symbolicate native crashes and ANRs.
+            ndk { debugSymbolLevel = "FULL" }
         }
     }
 
