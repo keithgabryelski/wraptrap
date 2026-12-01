@@ -72,6 +72,7 @@ fun HomeScreen(vm: GameViewModel, onExit: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     autoFocus = true,
                 )
+                TvButton("Profiles", onClick = { vm.show(Screen.PROFILES) }, modifier = Modifier.fillMaxWidth())
                 TvButton("Options", onClick = { vm.openOptions(com.gabryelski.wraptrap.OptionsPage.HUB) }, modifier = Modifier.fillMaxWidth())
                 TvButton("How to play", onClick = { vm.show(Screen.HELP) }, modifier = Modifier.fillMaxWidth())
                 TvButton("Exit", onClick = onExit, modifier = Modifier.fillMaxWidth(), accent = WrapColors.Red)
@@ -79,10 +80,16 @@ fun HomeScreen(vm: GameViewModel, onExit: () -> Unit) {
 
             Spacer(Modifier.height(16.dp))
             Text(
+                "Playing as ${vm.profiles.seatProfile(0).name}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = WrapColors.Green,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
                 if (vm.settings.multiplayer) {
                     "${vm.settings.playerCount}-Player: last snake standing wins. Steer with the keys or gamepad for your colour; choose which snake the TV remote steers in Options."
                 } else {
-                    "Steer with the D-pad. OK pauses. Back opens the menu."
+                    "Steer with the D-pad or swipe. OK or tap pauses. Back opens the menu."
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = WrapColors.OnSurfaceDim,

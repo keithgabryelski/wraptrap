@@ -59,11 +59,28 @@ enum class SpeedIncrease(override val label: String, val msPerFrame: Double) : L
     RAPID("Rapid", 0.2),
 }
 
-enum class Difficulty(override val label: String, val searchDepth: Int) : Labeled {
-    NOVICE("Novice", 60),
-    SKILLED("Skilled", 100),
-    EXPERT("Expert", 150),
-    MASTER("Master", 200),
+/**
+ * AI skill levels, weakest first (the order is the promotion ladder for [DifficultyIncrease]).
+ * [searchDepth]: how many open cells the AI counts when judging a move.
+ * [tier]: which evaluation features are on (0 = basic, 3 = full opponent modelling).
+ * [blunder]: chance per decision of picking a random safe move instead of the best one.
+ * [lookahead]: plies of "my move, your reply" searched past the immediate move (tier 2+ only).
+ */
+enum class Difficulty(
+    override val label: String,
+    val searchDepth: Int,
+    val tier: Int,
+    val blunder: Double = 0.0,
+    val lookahead: Int = 1,
+) : Labeled {
+    CLUELESS("Clueless", 20, 0, blunder = 0.35),
+    BEGINNER("Beginner", 40, 0, blunder = 0.15),
+    NOVICE("Novice", 60, 0),
+    SKILLED("Skilled", 100, 1),
+    EXPERT("Expert", 150, 2),
+    MASTER("Master", 200, 3),
+    GRANDMASTER("Grandmaster", 300, 3, lookahead = 2),
+    LEGEND("Legend", 600, 3, lookahead = 3),
 }
 
 /** How often the AI is promoted to the next [Difficulty]. */

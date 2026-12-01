@@ -17,13 +17,17 @@ import com.gabryelski.wraptrap.engine.Pos
 import com.gabryelski.wraptrap.engine.Settings
 import com.gabryelski.wraptrap.engine.SfxEvent
 import com.gabryelski.wraptrap.engine.Winner
+import com.gabryelski.wraptrap.profile.Outcome
+import com.gabryelski.wraptrap.profile.Profile
+import com.gabryelski.wraptrap.profile.ProfileState
+import com.gabryelski.wraptrap.profile.ProfileStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-enum class Screen { HOME, OPTIONS, ABOUT, HELP, GAME }
+enum class Screen { HOME, OPTIONS, ABOUT, HELP, GAME, PROFILES }
 /** Pages of the options menu: a hub plus one screen per category. */
 enum class OptionsPage(val title: String) { HUB("Options"), GAME("Game"), ITEMS("Items"), SPEED("Speed and AI"), CONTROLS("Controls") }
 enum class Phase { RUNNING, PAUSED, OVER }
@@ -53,6 +57,12 @@ class Frame(
 class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val store = SettingsStore(app)
     private val sfx by lazy { SoundFx() }
+
+    private val profileStore = ProfileStore(app)
+
+    /** All profiles and which one plays each seat (green, red, blue, pink). */
+    var profiles by mutableStateOf(profileStore.load())
+        private set
 
     var settings by mutableStateOf(store.load())
         private set
@@ -137,9 +147,81 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 val spentMs = (System.nanoTime() - started) / 1_000_000
                 delay((e.tickPeriodMs().toLong() - spentMs).coerceAtLeast(1))
             }
-            if (e.gameOver) phase = Phase.OVER
+            if (e.gameOver) {
+                recordResults(e)
+                phase = Phase.OVER
+            }
         }
     }
+
+    // ---- Profiles -------------------------------------------------------------------------
+
+    @Synchronized
+    private fun updateProfiles(transform: (ProfileState) -> ProfileState) {
+        profiles = transform(profiles).also(profileStore::save)
+    }
+
+    /** Credit each human seat with the finished round: game, win/draw/loss and coins collected. */
+    private fun recordResults(e: GameEngine) {
+        val humanSeats = if (settings.multiplayer) settings.playerCount else 1 // vs AI: only green is a person
+        val winnerSeat = when (e.winner) {
+            Winner.PLAYER1 -> 0
+            Winner.PLAYER2 -> 1
+            Winner.PLAYER3 -> 2
+            Winner.PLAYER4 -> 3
+            else -> -1
+        }
+        updateProfiles { state ->
+            var next = state
+            for (seat in 0 until humanSeats) {
+                val outcome = when {
+                    e.winner == Winner.DRAW -> Outcome.DRAW
+                    seat == winnerSeat -> Outcome.WIN
+                    else -> Outcome.LOSS
+                }
+                val id = state.seats[seat]
+                next = next.copy(profiles = next.profiles.map {
+                    if (it.id == id) it.copy(stats = it.stats.record(outcome, e.snakes[seat].coins)) else it
+                })
+            }
+            next
+        }
+    }
+
+    fun assignSeat(seat: Int, profileId: String) =
+        updateProfiles { s -> s.copy(seats = s.seats.toMutableList().also { it[seat] = profileId }) }
+
+    /** Advance a seat to the next profile in the list. */
+    fun cycleSeat(seat: Int) {
+        val all = profiles.profiles
+        val i = all.indexOfFirst { it.id == profiles.seats[seat] }
+        assignSeat(seat, all[(i + 1) % all.size].id)
+    }
+
+    fun createProfile(): String {
+        val id = ProfileStore.newId()
+        updateProfiles { it.copy(profiles = it.profiles + Profile(id, "Player ${it.profiles.count { p -> !p.id.startsWith("guest-") } + 1}")) }
+        return id
+    }
+
+    fun renameProfile(id: String, name: String) {
+        val clean = name.trim().take(20).ifEmpty { return }
+        updateProfiles { s -> s.copy(profiles = s.profiles.map { if (it.id == id) it.copy(name = clean) else it }) }
+    }
+
+    /** Guest profiles are permanent; deleting any other returns its seats to that seat's guest. */
+    fun deleteProfile(id: String) {
+        if (id.startsWith("guest-")) return
+        updateProfiles { s ->
+            s.copy(
+                profiles = s.profiles.filterNot { it.id == id },
+                seats = s.seats.mapIndexed { seat, p -> if (p == id) ProfileStore.guestId(seat) else p },
+            )
+        }
+    }
+
+    fun resetStats(id: String) =
+        updateProfiles { s -> s.copy(profiles = s.profiles.map { if (it.id == id) it.copy(stats = com.gabryelski.wraptrap.profile.Stats()) else it }) }
 
     fun togglePause() {
         if (phase == Phase.OVER) return

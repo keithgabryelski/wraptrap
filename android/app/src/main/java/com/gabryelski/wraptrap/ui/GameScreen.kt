@@ -34,6 +34,10 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import kotlin.math.abs
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -81,6 +85,28 @@ fun GameScreen(vm: GameViewModel) {
             .fillMaxSize()
             .focusRequester(rootFocus)
             .onPreviewKeyEvent { e -> if (vm.phase == Phase.RUNNING) handleGameKey(vm, e) else false }
+            // Touch: swipe anywhere to steer (keep swiping without lifting), tap to pause.
+            .pointerInput(Unit) {
+                val threshold = 28.dp.toPx()
+                var dx = 0f
+                var dy = 0f
+                detectDragGestures(
+                    onDragStart = { dx = 0f; dy = 0f },
+                    onDrag = { change, drag ->
+                        change.consume()
+                        dx += drag.x; dy += drag.y
+                        if (maxOf(abs(dx), abs(dy)) >= threshold) {
+                            val dir = if (abs(dx) > abs(dy)) (if (dx > 0) Dir.RIGHT else Dir.LEFT)
+                            else (if (dy > 0) Dir.DOWN else Dir.UP)
+                            (if (vm.settings.multiplayer) vm.settings.remote.player else 0)?.let { vm.turn(it, dir) }
+                            dx = 0f; dy = 0f
+                        }
+                    },
+                )
+            }
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = { if (vm.phase == Phase.RUNNING) vm.togglePause() })
+            }
             .focusable(),
     ) {
         // The board always fills the whole screen apart from a thin score line on top.

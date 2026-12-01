@@ -12,6 +12,7 @@ import com.gabryelski.wraptrap.ui.AboutScreen
 import com.gabryelski.wraptrap.ui.HelpScreen
 import com.gabryelski.wraptrap.ui.HomeScreen
 import com.gabryelski.wraptrap.ui.OptionsScreen
+import com.gabryelski.wraptrap.ui.ProfilesScreen
 import com.gabryelski.wraptrap.ui.SplashScreen
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +52,10 @@ class MainActivity : ComponentActivity() {
                         Screen.HELP -> {
                             BackHandler { vm.show(Screen.HOME) }
                             HelpScreen(vm)
+                        }
+                        Screen.PROFILES -> {
+                            BackHandler { vm.show(Screen.HOME) }
+                            ProfilesScreen(vm)
                         }
                         Screen.GAME -> GameScreen(vm)
                     }

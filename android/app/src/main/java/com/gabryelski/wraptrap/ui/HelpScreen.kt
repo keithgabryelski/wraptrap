@@ -38,7 +38,7 @@ import com.gabryelski.wraptrap.engine.ItemType
 
 private val basics = listOf(
     "Goal" to "Trap your opponent before they trap you. Crash into a wall, a snake or a hazard and you're out. Last snake alive wins.",
-    "Steering" to "D-pad or left stick turns your snake. OK pauses. In multiplayer games use WASD (green), arrows or the TV remote (red), IJKL (blue), TFGH (pink), or one gamepad per snake.",
+    "Steering" to "D-pad, left stick or a finger swipe turns your snake. OK or a tap pauses. In multiplayer games use WASD (green), arrows or the TV remote (red), IJKL (blue), TFGH (pink), or one gamepad per snake.",
     "Growing" to "Snakes grow as they move, and the game speeds up over time (see Options).",
     "Scoring" to "Every moment you stay alive earns points, and the longer your snake, the faster they pile up. Cash ($) adds a flat bonus.",
     "Item shapes" to "Round = bonus, diamond = penalty, triangle = hazard, square = rock, rings = portal. Touch bonuses and penalties; avoid hazards.",

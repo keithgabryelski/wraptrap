@@ -2,35 +2,37 @@
 
 **App name** (30 max): WrapTrap
 
-**Short description** (80 max, 78 used):
-Trap your opponent before they trap you! Snake battles for 1 to 4 players.
+**Short description** (80 max, 71 used):
+Snake reborn for the big screen. Wrap, trap and outlast up to 3 rivals.
 
 **Full description** (4000 max):
 
-Trap your opponent before they trap you!
+Trap your rivals. Outlast everyone.
 
-WrapTrap is a fast, head-to-head snake game made for the big screen. Play against a computer opponent that learns as you go, or gather friends with keyboards and gamepads for up to four players. The last snake standing wins.
+WrapTrap is a fast, head-to-head take on the classic snake game, built from scratch for Android TV and the couch. Your snake never stops moving and never stops growing. Cut off your opponents, box them in, and be the last one slithering.
 
 PLAY YOUR WAY
-- Human vs AI, or 2, 3 and 4 player battles on one TV
-- Wrap-around edges let you escape through one side and appear on the other, or switch them to deadly walls
-- Ten start speeds, from a leisurely crawl to lightning fast, with optional speed-ups as the round goes on
-- Five AI levels that get tougher as the match goes on
-- Steer with the TV remote's D-pad, a gamepad, or the keyboard
+- Solo against an AI with eight skill levels, from Clueless to Legend, that can get tougher as the round goes on
+- Two, three or four players on one TV, each with their own colour and a saved profile with win, loss and coin stats
+- Steer with the TV remote, game controllers (assigned in the order you connect them), a keyboard, or a finger swipe on a phone, tablet or foldable
+- Walls that wrap around, or walls that kill
+- Ten start speeds, from a leisurely crawl to blistering fast, plus optional speed-ups for mounting pressure
+- Scoring that rewards length: the longer your snake, the faster your points climb
 
-ITEMS, HAZARDS AND PORTALS
-Turn on any of 19 items to change every round:
+19 ITEMS TO CHANGE EVERYTHING
+Switch on the items you want and leave the rest out:
 - Bonuses: Trim, Shield, Ghost, Freeze, Slow-mo and Cash
 - Penalties: Bloat, Reverse, Turbo, Fog, Swap and Cramp
 - Hazards: Rock, Spikes, Bomb, Meteor, Laser and Roamer, either lethal or just costly
 - Portals that teleport you across the board
+Items can wait until someone grabs them, or vanish after a timer.
 
-Your score grows faster the longer your snake gets, so playing it risky pays off.
-
-BUILT FOR THE TV
-A full-screen board, big readable menus you can drive with the remote, an animated demo on the home screen, and a clear results card after every round that shows who won and who crashed.
+MADE FOR THE LIVING ROOM
+A full-screen board with just a slim score line on top, big readable menus you can drive with the remote, an animated demo on the home screen, synthesized sound effects with a mute option, and a results card after every round showing who won, who crashed and each player's score.
 
 No ads. No accounts. No data collected.
+
+Easy to learn, hard to put down, and a lot more fun with friends.
 
 Dedicated to Al Rogers of Tiffany Elementary circa 1976, my first computer science teacher.
 

@@ -38,6 +38,8 @@ class Snake(start: Pos, var direction: Dir) {
     val head get() = body[0]
 
     var score = 0.0
+    /** Cash items picked up this round (for profile stats). */
+    var coins = 0
     var shield = false
     /** Segments still to be added by a Bloat. */
     var pendingGrowth = 0
@@ -390,7 +392,10 @@ class GameEngine(
             ItemType.GHOST -> s.until[ItemType.GHOST] = now + GHOST_MS
             ItemType.FREEZE -> for (o in snakes) if (o !== s && o.alive) o.until[ItemType.FREEZE] = now + FREEZE_MS
             ItemType.SLOWMO -> s.until[ItemType.SLOWMO] = now + SLOWMO_MS
-            ItemType.CASH -> s.score += settings.cashValue.points
+            ItemType.CASH -> {
+                s.score += settings.cashValue.points
+                s.coins++
+            }
             ItemType.BLOAT -> s.pendingGrowth += BLOAT_SEGMENTS
             ItemType.REVERSE -> {
                 s.until[ItemType.REVERSE] = now + REVERSE_MS
@@ -625,9 +630,12 @@ class GameEngine(
     private fun aiMove(shouldGrow: Boolean): Dir {
         danger = dangerCells()
         val difficulty = currentDifficulty()
-        val index = difficulty.ordinal
+        val index = difficulty.tier
         val validMoves = validMoves(player2.direction, player2.body, player1.body)
         if (validMoves.isEmpty()) return player2.direction
+        if (difficulty.blunder > 0 && random.nextDouble() < difficulty.blunder) {
+            return validMoves[random.nextInt(validMoves.size)]
+        }
 
         var best = validMoves[0]
         var bestScore = Double.NEGATIVE_INFINITY
@@ -635,7 +643,7 @@ class GameEngine(
             val state = projectTurn(player2.body, player1.body, move, player1.direction, shouldGrow)
             var score = scoreProjectedState(state, index, difficulty)
             if (index >= 2 && !state.aiCrashed && !state.humanCrashed) {
-                score += scoreFutureTurn(state, index, difficulty)
+                score += scoreFutureTurn(state, index, difficulty, difficulty.lookahead)
             }
             if (score > bestScore) {
                 bestScore = score
@@ -705,19 +713,30 @@ class GameEngine(
         return score
     }
 
-    private fun scoreFutureTurn(state: Projection, difficultyIndex: Int, difficulty: Difficulty): Double {
+    /**
+     * Best-of-my-moves, worst-case-of-their-replies value of the next [plies] turns. Below tier 3 only the
+     * single most likely reply is considered. The min loop stops early once a reply is no better than the
+     * best move already found (it can no longer win), which keeps the deep levels fast.
+     */
+    private fun scoreFutureTurn(state: Projection, difficultyIndex: Int, difficulty: Difficulty, plies: Int): Double {
         val aiMoves = validMoves(state.aiDirection, state.aiBody, state.humanBody)
         val humanMoves = predictedHumanMoves(state, difficultyIndex)
         if (aiMoves.isEmpty() || humanMoves.isEmpty()) return 0.0
 
         var bestFuture = Double.NEGATIVE_INFINITY
         for (aiMove in aiMoves) {
-            val responses = humanMoves.map { humanMove ->
+            var worst = Double.POSITIVE_INFINITY
+            for (humanMove in humanMoves) {
                 val future = projectTurn(state.aiBody, state.humanBody, aiMove, humanMove, false)
-                scoreProjectedState(future, difficultyIndex, difficulty)
+                var s = scoreProjectedState(future, difficultyIndex, difficulty)
+                if (plies > 1 && !future.aiCrashed && !future.humanCrashed) {
+                    s += scoreFutureTurn(future, difficultyIndex, difficulty, plies - 1)
+                }
+                if (difficultyIndex < 3) { worst = s; break }
+                worst = min(worst, s)
+                if (worst <= bestFuture) break
             }
-            val score = if (difficultyIndex >= 3) responses.min() else responses[0]
-            bestFuture = max(bestFuture, score)
+            bestFuture = max(bestFuture, worst)
         }
         return bestFuture * (if (difficultyIndex >= 3) 0.65 else 0.35)
     }

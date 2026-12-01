@@ -443,3 +443,22 @@ class GameEngineTest {
         assertEquals(e.snakes.count { !it.alive }, e.crashes.size)
     }
 }
+
+class DifficultyLadderTest {
+    @Test
+    fun ladderHasTwoEasierAndTwoHarderLevelsAroundTheOriginalFour() {
+        val names = Difficulty.entries.map { it.name }
+        assertEquals(listOf("CLUELESS", "BEGINNER", "NOVICE", "SKILLED", "EXPERT", "MASTER", "GRANDMASTER", "LEGEND"), names)
+    }
+
+    @Test
+    fun levelsNeverGetWeakerGoingUp() {
+        val all = Difficulty.entries
+        for ((a, b) in all.zipWithNext()) {
+            assertTrue("$b searches less than $a", b.searchDepth >= a.searchDepth)
+            assertTrue("$b has a lower tier than $a", b.tier >= a.tier)
+            assertTrue("$b blunders more than $a", b.blunder <= a.blunder)
+            assertTrue("$b looks less far ahead than $a", b.lookahead >= a.lookahead)
+        }
+    }
+}
