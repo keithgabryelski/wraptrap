@@ -8,19 +8,19 @@ plugins {
 
 // The one place to change the version: "major.minor.patch". versionCode is derived from it
 // (1.2.3 -> 10203), so it always rises when the version does. Minor/patch must stay below 100.
-val appVersion = "1.1.0"
+val appVersion = "1.1.1"
 val appVersionCode = appVersion.split(".").let { (major, minor, patch) ->
     major.toInt() * 10_000 + minor.toInt() * 100 + patch.toInt()
 }
 
 android {
     namespace = "com.gabryelski.wraptrap"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.gabryelski.wraptrap"
         minSdk = 26          // Android TV 8.0+; the TCL runs Android 11 (API 30)
-        targetSdk = 35
+        targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersion
     }
