@@ -9,7 +9,7 @@ Snake reborn for the big screen. Wrap, trap and outlast up to 3 rivals.
 
 Trap your rivals. Outlast everyone.
 
-WrapTrap is a fast, head-to-head take on the classic snake game, built from scratch for Android TV and the couch. Your snake never stops moving and never stops growing. Cut off your opponents, box them in, and be the last one slithering.
+WrapTrap is a fast, head-to-head take on the classic snake game, built from scratch for the big screen and just as happy in your hands on a phone, tablet or foldable. Your snake never stops moving and never stops growing. Cut off your opponents, box them in, and be the last one slithering.
 
 PLAY YOUR WAY
 - Solo against an AI with eight skill levels, from Clueless to Legend, that can get tougher as the round goes on
@@ -27,8 +27,8 @@ Switch on the items you want and leave the rest out:
 - Portals that teleport you across the board
 Items can wait until someone grabs them, or vanish after a timer.
 
-MADE FOR THE LIVING ROOM
-A full-screen board with just a slim score line on top, big readable menus you can drive with the remote, an animated demo on the home screen, synthesized sound effects with a mute option, and a results card after every round showing who won, who crashed and each player's score.
+MADE FOR EVERY SCREEN
+On the TV, big readable menus you can drive with the remote or a controller. On a phone, tablet or foldable, swipe to steer and tap to pause. Everywhere, a full-screen board with just a slim score line on top, an animated demo on the home screen, synthesized sound effects with a mute option, and a results card after every round showing who won, who crashed and each player's score.
 
 No ads. No accounts. No data collected.
 
